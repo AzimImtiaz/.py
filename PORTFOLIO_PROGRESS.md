@@ -3,14 +3,15 @@
 Target: 10 complete projects, built one at a time. Each one gets its own folder
 in `projects/` and its own pull request.
 
-**Merged: 3 of 10.**
+**Merged: 4 of 10.**
 
 | # | Project | Main skills shown | Status |
 | --- | --- | --- | --- |
 | 1 | [SliceDesk](projects/01-slicedesk/README.md): pizza shop orders and billing | Data classes, SQLite, layered design, testing | Merged |
 | 2 | [TidyTrail](projects/02-tidytrail/README.md): folder organiser with undo | Files and paths, JSON and TOML, hashing, crash safety | Merged |
 | 3 | [LinkLantern](projects/03-linklantern/README.md): website link checker | Web requests, asyncio, reading HTML, testing without a network | Merged |
-| 4 to 10 | Chosen one at a time | | Not started |
+| 4 | [EvenTab](projects/04-eventab/README.md): web app for sharing costs | Web pages and forms, checking input, splitting money, web security | Merged |
+| 5 to 10 | Chosen one at a time | | Not started |
 
 ## Starting point
 
@@ -59,6 +60,16 @@ is working with servers, which are slow and sometimes fail.
 | Weather dashboard | Web requests | Depends on one outside service, and has little logic of its own |
 | Expense web app | Building web pages, forms | Easier to understand after learning how requests work |
 
+## Why EvenTab came fourth
+
+LinkLantern sent requests to websites. The next step is the other side: building one.
+
+| Idea | New skills | Decision |
+| --- | --- | --- |
+| Shared costs web app | Routes, templates, forms, web security, a settling algorithm | **Chosen:** a familiar problem with real logic behind the pages |
+| Personal expense web app | Routes, templates, forms | Same web skills, but little to calculate |
+| Sales data analysis | Tables of data, charts | Good for a later project |
+
 ## Log
 
 - **2026-12-26:** Project 1 built. 87 tests pass on Python 3.11, 3.12 and 3.13.
@@ -68,3 +79,5 @@ is working with servers, which are slow and sometimes fail.
 - **2026-12-26:** Project 2 approved and merged.
 - **2026-12-26:** Project 3 built. 79 tests pass on Windows and Linux with Python 3.11, 3.12 and 3.13, and on macOS with 3.11 and 3.12. macOS with 3.13 is unverified.
 - **2026-12-26:** Project 3 approved and merged.
+- **2026-12-26:** Project 4 built. 81 tests pass on Windows and Linux with Python 3.11, 3.12 and 3.13.
+- **2026-12-26:** Project 4 approved and merged.

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import field, person_field %}
+{% block title %}Record payment{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('pages.show_group', group_id=group.id) }}">Back to {{ group.name }}</a></p>
+<h1>Record payment</h1>
+<p>EvenTab does not move any money. Save a payment here once it has been made.</p>
+<form method="post" class="panel">
+  {{ person_field("Who paid?", "sender", group, values, errors) }}
+  {{ person_field("Who received it?", "receiver", group, values, errors) }}
+  {{ field("Amount in " ~ group.currency, "amount", values, errors, inputmode="decimal", autocomplete="off", class="short") }}
+  {{ field("Date", "day", values, errors, type="date", class="short") }}
+  <button>Save payment</button>
+</form>
+{% endblock %}
