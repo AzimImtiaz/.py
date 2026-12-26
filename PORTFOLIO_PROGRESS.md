@@ -3,13 +3,13 @@
 Target: 10 complete projects, built one at a time. Each one gets its own folder
 in `projects/` and its own pull request.
 
-**Merged: 2 of 10. Waiting for review: 1.**
+**Merged: 3 of 10.**
 
 | # | Project | Main skills shown | Status |
 | --- | --- | --- | --- |
 | 1 | [SliceDesk](projects/01-slicedesk/README.md): pizza shop orders and billing | Data classes, SQLite, layered design, testing | Merged |
 | 2 | [TidyTrail](projects/02-tidytrail/README.md): folder organiser with undo | Files and paths, JSON and TOML, hashing, crash safety | Merged |
-| 3 | [LinkLantern](projects/03-linklantern/README.md): website link checker | Web requests, asyncio, reading HTML, testing without a network | Built and tested, waiting for review |
+| 3 | [LinkLantern](projects/03-linklantern/README.md): website link checker | Web requests, asyncio, reading HTML, testing without a network | Merged |
 | 4 to 10 | Chosen one at a time | | Not started |
 
 ## Starting point
@@ -67,3 +67,4 @@ is working with servers, which are slow and sometimes fail.
 - **2026-12-26:** Project 2 checked on Windows and macOS with GitHub Actions. It now has 110 tests.
 - **2026-12-26:** Project 2 approved and merged.
 - **2026-12-26:** Project 3 built. 79 tests pass on Windows and Linux with Python 3.11, 3.12 and 3.13, and on macOS with 3.11 and 3.12. macOS with 3.13 is unverified.
+- **2026-12-26:** Project 3 approved and merged.
