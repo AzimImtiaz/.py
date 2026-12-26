@@ -2,12 +2,16 @@
 
 import contextlib
 import os
+import stat
 from datetime import datetime
 from pathlib import Path
 
 from tidytrail.history import History
 from tidytrail.models import Outcome, Plan, Problem, Run
 from tidytrail.planner import folder_obstacle
+from tidytrail.platforms import ON_WINDOWS, is_shortcut, is_there
+
+_TOO_LONG = "cannot be moved, because its new path is probably too long"
 
 
 class _Refused(Exception):
@@ -43,13 +47,13 @@ def undo(folder: Path, run: Run, history: History) -> Outcome:
     with history.continue_run(run) as log:
         for move in reversed(run.pending):
             now_at, came_from = folder / move.target, folder / move.source
-            if not os.path.lexists(now_at):
-                # Without a file at either end, somebody else moved or deleted it.
-                if not os.path.lexists(came_from):
-                    outcome.missing.append(move.target)
-                log.undone(move)
-                continue
             try:
+                if not is_there(now_at):
+                    # Without a file at either end, somebody else moved or deleted it.
+                    if not is_there(came_from):
+                        outcome.missing.append(move.target)
+                    log.undone(move)
+                    continue
                 if obstacle := folder_obstacle(folder, move.target.parent):
                     raise _Refused(obstacle)
                 _make_folders(folder, move.source.parent)
@@ -75,7 +79,11 @@ def _make_folders(folder: Path, inside: Path) -> list[Path]:
     created = []
     for path in [*reversed(inside.parents), inside]:
         if not (folder / path).is_dir():
-            (folder / path).mkdir()
+            try:
+                (folder / path).mkdir()
+            except FileNotFoundError:
+                # The folder above exists, so on Windows this means the path is too long.
+                raise _Refused(_TOO_LONG) from None
             created.append(path)
     return created
 
@@ -87,10 +95,16 @@ def _move(source: Path, target: Path) -> None:
     Giving the file a second name with ``os.link`` cannot replace anything, and
     removing the first name afterwards completes the move.
     """
-    if source.is_symlink() or (source.exists() and not source.is_file()):
+    info = source.lstat()
+    if is_shortcut(info) or not stat.S_ISREG(info.st_mode):
         raise _Refused("is no longer an ordinary file")
-    if os.name == "nt":
-        os.rename(source, target)  # Windows refuses to replace files by itself
+    if ON_WINDOWS:
+        try:
+            os.rename(source, target)  # Windows refuses to replace files by itself
+        except FileNotFoundError:
+            if is_there(source):
+                raise _Refused(_TOO_LONG) from None
+            raise
         return
     try:
         os.link(source, target)
@@ -98,7 +112,7 @@ def _move(source: Path, target: Path) -> None:
         raise
     except OSError:
         # Some disks, such as many USB sticks, do not support links.
-        if os.path.lexists(target):
+        if is_there(target):
             raise FileExistsError(target) from None
         os.rename(source, target)
         return

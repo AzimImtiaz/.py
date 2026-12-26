@@ -9,7 +9,7 @@ from tidytrail.planner import plan_tidy
 from tidytrail.rules import load_rules, save_starter_rules
 from tidytrail.scanner import open_folder
 
-from .conftest import NOW, snapshot
+from .conftest import NOW, make_link, snapshot
 
 
 def plan(folder: Path):
@@ -58,14 +58,14 @@ def test_something_in_the_way_of_a_destination(folder, add, tmp_path):
     (folder / "Documents").unlink()
     outside = tmp_path / "outside"
     outside.mkdir()
-    (folder / "Documents").symlink_to(outside)
+    make_link(folder / "Documents", outside)
     moves, skipped = plan(folder)
     assert not moves
     assert "shortcut" in skipped["a.pdf"]
 
 
 def test_shortcuts_to_files_are_left_alone(folder, add):
-    (folder / "link.pdf").symlink_to(add("sub/real.pdf"))
+    make_link(folder / "link.pdf", add("sub/real.pdf"))
     assert "shortcut" in plan(folder)[1]["link.pdf"]
 
 

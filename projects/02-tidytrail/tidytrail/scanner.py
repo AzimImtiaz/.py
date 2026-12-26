@@ -7,6 +7,12 @@ from pathlib import Path
 
 from tidytrail.errors import FolderError
 from tidytrail.models import FoundFile, Problem, matches_any
+from tidytrail.platforms import (
+    ON_WINDOWS,
+    is_hidden,
+    is_shortcut,
+    system_folder_around,
+)
 from tidytrail.rules import RULES_FILE
 
 # Moving files out of a program's folder would break the program.
@@ -18,6 +24,8 @@ def open_folder(text: str) -> Path:
     typed = text.strip()
     if len(typed) > 1 and typed[0] == typed[-1] and typed[0] in "\"'":
         typed = typed[1:-1]  # "Copy as path" on Windows adds quotes
+    if ON_WINDOWS:
+        typed = typed.rstrip('"')  # PowerShell adds one when a quoted path ends with a backslash
     if not typed:
         raise FolderError("Please type the path of a folder.")
     try:
@@ -28,11 +36,13 @@ def open_folder(text: str) -> Path:
         raise FolderError(f"Cannot open '{typed}': {error}") from error
     if not is_folder:
         raise FolderError(f"There is no folder at {folder}.")
-    if folder == home or folder in home.parents:
+    if folder in (home, *home.parents, Path(folder.anchor)):
         raise FolderError(
             f"{folder} is too important to tidy as a whole. "
             "Choose a folder inside it, such as Downloads."
         )
+    if system := system_folder_around(folder):
+        raise FolderError(f"{folder} belongs to Windows or its programs ({system}).")
     if marker := project_marker(folder):
         raise FolderError(
             f"{folder} looks like a program's folder, because it contains {marker}. "
@@ -69,9 +79,16 @@ def files_below(
         # Changing this list in place tells os.walk which subfolders to visit.
         candidates, subfolders[:] = sorted(subfolders), []
         for name in candidates:
-            if name.startswith(".") or here / name == Path(leave_out):
+            try:
+                info = (folder / here / name).lstat()
+            except OSError:
+                skipped.append(Problem(here / name, "cannot be opened"))
                 continue
-            if marker := project_marker(folder / here / name):
+            if is_hidden(name, info) or here / name == Path(leave_out):
+                continue
+            if is_shortcut(info):
+                skipped.append(Problem(here / name, "is a shortcut to something else"))
+            elif marker := project_marker(folder / here / name):
                 skipped.append(Problem(here / name, f"looks like a program's folder ({marker})"))
             else:
                 subfolders.append(name)
@@ -96,7 +113,9 @@ def _inspect(
         except (OSError, OverflowError, ValueError):
             skipped.append(Problem(path, "cannot be read"))
             continue
-        if stat.S_ISLNK(info.st_mode):
+        if is_hidden(path.name, info):
+            continue
+        if is_shortcut(info):
             skipped.append(Problem(path, "is a shortcut to something else"))
         elif stat.S_ISREG(info.st_mode):
             if matches_any(path.name, ignore):

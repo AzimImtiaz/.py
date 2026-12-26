@@ -18,6 +18,9 @@ def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home = tmp_path / "home"
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
+    # Temporary folders on Windows are inside the real one, which must not be tidied.
+    for name in ("APPDATA", "LOCALAPPDATA"):
+        monkeypatch.setenv(name, str(home / "AppData" / "Local"))
     place = home / "Downloads"
     place.mkdir(parents=True)
     return place
@@ -36,6 +39,14 @@ def add(folder: Path) -> Callable[..., Path]:
         return path
 
     return _add
+
+
+def make_link(link: Path, target: Path) -> None:
+    """Create a symbolic link. Windows only allows it in developer mode or as administrator."""
+    try:
+        link.symlink_to(target, target_is_directory=target.is_dir())
+    except OSError:
+        pytest.skip("this account may not create symbolic links")
 
 
 def snapshot(folder: Path) -> dict[str, str]:

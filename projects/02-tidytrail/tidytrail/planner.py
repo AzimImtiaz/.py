@@ -1,11 +1,13 @@
 """Decides what should move where. Plans are only made here, never carried out."""
 
 import os
+import stat
 from datetime import datetime
 from pathlib import Path
 
 from tidytrail.duplicates import DUPLICATES_FOLDER
 from tidytrail.models import DuplicateGroup, Move, Plan, Problem, RuleBook
+from tidytrail.platforms import is_shortcut
 from tidytrail.rules import destination
 from tidytrail.scanner import files_in
 
@@ -42,12 +44,17 @@ def folder_obstacle(folder: Path, inside: Path) -> str | None:
     current = folder
     for part in inside.parts:
         current /= part
-        if current.is_symlink():
-            return f"{current.relative_to(folder).as_posix()} is a shortcut, not a real folder"
-        if not current.exists():
+        name = current.relative_to(folder).as_posix()
+        try:
+            info = current.lstat()
+        except FileNotFoundError:
             return None
-        if not current.is_dir():
-            return f"a file called {current.relative_to(folder).as_posix()} is in the way"
+        except OSError:
+            return f"{name} cannot be opened"
+        if is_shortcut(info):
+            return f"{name} is a shortcut, not a real folder"
+        if not stat.S_ISDIR(info.st_mode):
+            return f"a file called {name} is in the way"
     return None
 
 
