@@ -49,6 +49,10 @@ class Gate:
         self._next_start = start + self._delay
         return start - now
 
+    def pause(self, now: float, seconds: float) -> None:
+        """Let no request start for a while, because the site has trouble answering."""
+        self._next_start = max(self._next_start, now + seconds)
+
 
 class Fetcher:
     def __init__(
@@ -70,16 +74,17 @@ class Fetcher:
     async def get(self, url: str, read: Read = Read.STATUS) -> Answer:
         """Request one address. Problems are returned as an answer and never raised."""
         gate = self._gates.setdefault(host_of(url), Gate(REQUESTS_PER_OTHER_SITE))
+        clock = asyncio.get_running_loop().time
         async with gate.slots:
             for attempt in range(1, ATTEMPTS + 1):
-                await self._sleep(gate.seconds_to_wait(asyncio.get_running_loop().time()))
+                await self._sleep(gate.seconds_to_wait(clock()))
                 # Waiting happens outside this block, so a slow site cannot hold up the others.
                 async with self._total:
                     answer = await self._try(url, read)
                 if not answer.temporary or attempt == ATTEMPTS:
                     break
                 wait = RETRY_WAIT if answer.retry_after is None else answer.retry_after
-                await self._sleep(min(wait, LONGEST_RETRY_WAIT))
+                gate.pause(clock(), min(wait, LONGEST_RETRY_WAIT))
         return answer
 
     async def _try(self, url: str, read: Read) -> Answer:

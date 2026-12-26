@@ -50,14 +50,14 @@ def test_huge_pages_are_not_kept(web, get, monkeypatch):
 def test_a_busy_site_is_asked_once_more(web, get):
     web[HOME] = [httpx.Response(503, headers={"Retry-After": "7"}), httpx.Response(200)]
     assert get().status == 200
-    assert get.waits == [7]
+    assert get.waits == [pytest.approx(7, abs=0.5)]
 
 
 @pytest.mark.parametrize(("header", "wait"), [("9999", 30), ("Fri, 01 Jan 2027", 1)])
 def test_waiting_times_are_limited(web, get, header, wait):
     web[HOME] = httpx.Response(429, headers={"Retry-After": header})
     assert get().status == 429
-    assert get.waits == [wait]
+    assert get.waits == [pytest.approx(wait, abs=0.5)]
     assert len(web.requests) == 2
 
 
@@ -116,3 +116,10 @@ def test_redirects_are_reported_and_not_followed(web, get):
 def test_gate_spreads_requests_over_time():
     gate = Gate(at_once=5, delay=2)
     assert [gate.seconds_to_wait(now) for now in (100, 100, 101, 110)] == [0, 2, 3, 0]
+
+
+def test_a_pause_holds_back_every_request_to_the_site():
+    gate = Gate(at_once=5)
+    gate.pause(now=100, seconds=7)
+    gate.pause(now=101, seconds=1)  # a shorter pause does not end a longer one
+    assert [gate.seconds_to_wait(now) for now in (102, 103, 110)] == [5, 4, 0]
