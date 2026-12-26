@@ -3,6 +3,8 @@
 from tidytrail import duplicates
 from tidytrail.duplicates import find_duplicates
 
+from .conftest import make_link
+
 
 def names(folder):
     groups, _ = find_duplicates(folder, ("*.part",))
@@ -34,7 +36,7 @@ def test_files_that_are_not_compared(folder, add):
         add(name)
     add("empty1", "")
     add("empty2", "")
-    (folder / "link.txt").symlink_to(folder / "keep.txt")
+    make_link(folder / "link.txt", folder / "keep.txt")
     assert names(folder) == []
     skipped = {p.path.as_posix(): p.reason for p in find_duplicates(folder, ("*.part",))[1]}
     assert "program's folder" in skipped["app"]

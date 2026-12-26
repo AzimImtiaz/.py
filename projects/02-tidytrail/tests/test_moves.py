@@ -3,6 +3,8 @@
 import errno
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -14,9 +16,12 @@ from tidytrail.history import History
 from tidytrail.models import Move, Plan
 from tidytrail.mover import carry_out, undo
 from tidytrail.planner import plan_tidy
+from tidytrail.platforms import ON_WINDOWS
 from tidytrail.rules import load_rules
 
-from .conftest import NOW, snapshot
+from .conftest import NOW, make_link, snapshot
+
+PROJECT = Path(__file__).parents[1]
 
 
 @pytest.fixture
@@ -119,7 +124,7 @@ def test_shortcut_placed_after_planning_is_refused(folder, add, history, tmp_pat
     add("a.pdf")
     outside = tmp_path / "outside"
     outside.mkdir()
-    (folder / "Documents").symlink_to(outside)
+    make_link(folder / "Documents", outside)
     outcome = carry_out(folder, only_move("a.pdf", "Documents/a.pdf"), history, NOW)
     assert "shortcut" in outcome.failed[0].reason
     assert not list(outside.iterdir())
@@ -149,6 +154,20 @@ def test_undo_reports_files_deleted_since(folder, add, history, tidy):
     assert history.runs()[0].status == "undone"
 
 
+def test_undo_does_not_give_up_on_files_it_cannot_reach(folder, add, history, tidy, monkeypatch):
+    """A drive that is briefly unavailable must not make undo forget the file."""
+    add("a.pdf")
+    tidy()
+
+    def unavailable(path):
+        raise PermissionError(errno.EACCES, "Permission denied")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(mover, "is_there", unavailable)
+        assert undo_latest(folder, history).failed
+    assert undo_latest(folder, history).moved == 1
+
+
 def test_undo_keeps_folders_with_new_files(folder, add, history, tidy):
     add("a.pdf")
     tidy()
@@ -168,19 +187,19 @@ def test_runs_can_be_undone_by_number(folder, add, history, tidy):
         history.run_to_undo(9)
 
 
-@pytest.mark.skipif(os.name == "nt", reason="Windows does not use links to move files")
 def test_undo_after_a_crash(folder, add, history, tidy, monkeypatch):
     """The computer stops during the second move, and half a line is written."""
     add("a.pdf")
     add("b.pdf")
-    real_link = os.link
+    step = "rename" if ON_WINDOWS else "link"
+    really_move = getattr(os, step)
 
     def crash_on_b(source, target):
         if Path(source).name == "b.pdf":
             raise KeyboardInterrupt
-        real_link(source, target)
+        really_move(source, target)
 
-    monkeypatch.setattr(mover.os, "link", crash_on_b)
+    monkeypatch.setattr(mover.os, step, crash_on_b)
     with pytest.raises(KeyboardInterrupt):
         tidy()
     monkeypatch.undo()
@@ -192,6 +211,22 @@ def test_undo_after_a_crash(folder, add, history, tidy, monkeypatch):
     assert (outcome.moved, outcome.missing, outcome.failed) == (1, [], [])
     assert snapshot(folder) == {"a.pdf": "content", "b.pdf": "content"}
     assert history.runs()[0].status == "undone"
+
+
+def test_undo_after_the_program_is_killed(folder, add, history):
+    for number in range(1500):
+        add(f"{number}.pdf", str(number))
+    before = snapshot(folder)
+    command = [sys.executable, "-m", "tidytrail", "tidy", str(folder), "--yes"]
+    process = subprocess.Popen(command, cwd=PROJECT, stdout=subprocess.DEVNULL)
+    documents = folder / "Documents"
+    while process.poll() is None:
+        if documents.is_dir() and len(os.listdir(documents)) > 100:
+            process.kill()
+            break
+    process.wait()
+    assert undo_latest(folder, history).moved > 100
+    assert snapshot(folder) == before
 
 
 @pytest.mark.parametrize("path", ["../escaped.txt", "/tmp/escaped.txt", "", 5])

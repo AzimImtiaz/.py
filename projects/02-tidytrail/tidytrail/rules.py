@@ -7,6 +7,7 @@ from typing import Any
 
 from tidytrail.errors import RulesError
 from tidytrail.models import FoundFile, Rule, RuleBook
+from tidytrail.platforms import is_device_name
 
 RULES_FILE = "tidytrail.toml"
 DEFAULT_RULES = Path(__file__).with_name("default_rules.toml")
@@ -69,11 +70,14 @@ def parse_rules(text: str) -> RuleBook:
 
 def destination(rule: Rule, file: FoundFile) -> Path:
     """Fill in the placeholders: ``Pictures/{year}`` becomes ``Pictures/2026``."""
+    extension = file.extension or "no extension"
+    if is_device_name(extension):
+        extension += " files"  # Windows cannot have a folder called "aux"
     values = {
         "year": f"{file.modified:%Y}",
         "month": f"{file.modified:%m}",
         "day": f"{file.modified:%d}",
-        "extension": file.extension or "no extension",
+        "extension": extension,
     }
     return Path(_PLACEHOLDER.sub(lambda found: values[found[1]], rule.move_to))
 
@@ -114,6 +118,8 @@ def _parse_move_to(text: str, where: str) -> str:
                 f"{where}: move_to contains a character that folder names cannot have. "
                 "Separate folders with /."
             )
+        if is_device_name(part):
+            raise RulesError(f"{where}: Windows does not allow a folder called '{part}'.")
     return text
 
 

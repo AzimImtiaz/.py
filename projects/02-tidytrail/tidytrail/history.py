@@ -9,11 +9,12 @@ import json
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any, TextIO
 
 from tidytrail.errors import HistoryError
 from tidytrail.models import Move, Run
+from tidytrail.platforms import is_shortcut, is_there, stays_inside
 
 HISTORY_FOLDER = ".tidytrail"
 
@@ -118,7 +119,7 @@ class History:
 
     @staticmethod
     def _refuse_shortcut(path: Path) -> None:
-        if path.is_symlink():
+        if is_there(path) and is_shortcut(path.lstat()):
             raise HistoryError(f"{path} is a shortcut. The history must be a real file or folder.")
 
     def _load(self, number: int) -> Run | None:
@@ -157,7 +158,7 @@ class History:
 
 def _inside(text: Any) -> Path:
     """Accept only paths that stay inside the folder, in case the file was edited."""
-    path = PurePosixPath(text)
-    if path.is_absolute() or ".." in path.parts or not path.parts or Path(path).is_absolute():
+    path = Path(text)
+    if not stays_inside(path):
         raise ValueError(f"'{text}' is not a path inside the folder")
-    return Path(path)
+    return path

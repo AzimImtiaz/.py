@@ -5,6 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from tidytrail.models import DuplicateGroup, FoundFile, Problem
+from tidytrail.platforms import is_online_only
 from tidytrail.scanner import files_below
 
 DUPLICATES_FOLDER = "Duplicates"
@@ -28,6 +29,9 @@ def find_duplicates(
             continue
         for file in same_size:
             try:
+                if is_online_only((folder / file.path).lstat()):
+                    skipped.append(Problem(file.path, "is only online, not on this computer"))
+                    continue
                 by_content[size, fingerprint(folder / file.path)].append(file)
             except OSError:
                 skipped.append(Problem(file.path, "cannot be read"))
