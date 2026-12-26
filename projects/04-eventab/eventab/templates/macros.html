@@ -1,0 +1,42 @@
+{# Shared pieces of forms. Each field shows its own mistake and links it for screen readers. #}
+
+{% macro attributes(name, errors) -%}
+  id="{{ name }}" name="{{ name }}"
+  {%- if name in errors %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}
+{%- endmacro %}
+
+{% macro mistake(name, errors) %}
+  {% if name in errors %}<p class="mistake" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{% endmacro %}
+
+{% macro field(label, name, values, errors, type="text") %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <input type="{{ type }}" {{ attributes(name, errors) }} value="{{ values[name] }}" required {{ kwargs|xmlattr }}>
+  {{ mistake(name, errors) }}
+</div>
+{% endmacro %}
+
+{% macro person_field(label, name, group, values, errors) %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <select {{ attributes(name, errors) }} required>
+    <option value="">Choose a person</option>
+    {% for person in group.people %}
+    <option value="{{ person.id }}"{% if values[name] == person.id|string %} selected{% endif %}>{{ person.name }}</option>
+    {% endfor %}
+  </select>
+  {{ mistake(name, errors) }}
+</div>
+{% endmacro %}
+
+{# Opens on click and needs no script, so nothing is deleted by a single click. #}
+{% macro delete_box(what, warning, address) %}
+<details class="delete">
+  <summary>Delete this {{ what }}</summary>
+  <p>{{ warning }}</p>
+  <form method="post" action="{{ address }}">
+    <button class="danger">Delete {{ what }}</button>
+  </form>
+</details>
+{% endmacro %}
