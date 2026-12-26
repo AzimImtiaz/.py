@@ -213,6 +213,24 @@ def test_undo_after_a_crash(folder, add, history, tidy, monkeypatch):
     assert history.runs()[0].status == "undone"
 
 
+@pytest.mark.skipif(ON_WINDOWS, reason="Windows moves a file in one step")
+def test_undo_after_a_stop_between_the_two_steps_of_a_move(folder, add, history, tidy, monkeypatch):
+    """The file has its new name already, and the old name is not removed yet."""
+    add("a.pdf")
+
+    def stop(path):
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(mover.os, "unlink", stop)
+        with pytest.raises(KeyboardInterrupt):
+            tidy()
+    assert snapshot(folder) == {"a.pdf": "content", "Documents/a.pdf": "content"}
+    assert undo_latest(folder, history).moved == 1
+    assert snapshot(folder) == {"a.pdf": "content"}
+    assert history.runs()[0].status == "undone"
+
+
 def test_undo_after_the_program_is_killed(folder, add, history):
     for number in range(1500):
         add(f"{number}.pdf", str(number))

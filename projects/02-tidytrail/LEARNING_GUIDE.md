@@ -127,7 +127,9 @@ On Linux and macOS, `os.rename("a.txt", "b.txt")` silently destroys an existing
 `b.txt` just after your check. That is called a **race condition**.
 
 `_move` in `mover.py` avoids it in two steps. `os.link` gives the file a second name
-and fails if that name is taken. `os.unlink` then removes the old name. Good
+and fails if that name is taken. `os.unlink` then removes the old name. Windows
+behaves differently: there, a rename fails if the name is taken. `platforms.py` collects
+such differences in one place, and GitHub runs the tests on all three systems. Good
 programmers ask of every line: "what if this goes wrong right here?"
 
 ## 9. Never trust input, even from a file
