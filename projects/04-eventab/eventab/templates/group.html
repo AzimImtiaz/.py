@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>{{ group.name }}</h1>
+  <a href="{{ url_for('pages.group_settings', group_id=group.id) }}">People and settings</a>
+</div>
+
+<section>
+  <h2>To settle up</h2>
+  {% if transfers %}
+  <ul class="transfers">
+    {% for transfer in transfers %}
+    <li>
+      <span>{{ group.name_of(transfer.sender_id) }} pays {{ group.name_of(transfer.receiver_id) }}
+        <strong>{{ transfer.cents|money(group.currency) }}</strong></span>
+      <a href="{{ url_for('pages.new_payment', group_id=group.id, sender=transfer.sender_id,
+                          receiver=transfer.receiver_id, amount=plain_money(transfer.cents)) }}">Record payment</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% elif group.expenses %}
+  <p>Everyone is even. Nobody owes anything.</p>
+  {% else %}
+  <p>Add an expense to see who should pay whom.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Balances</h2>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Person</th><th class="number">Paid</th><th class="number">Own share</th><th class="number">Balance</th></tr>
+      </thead>
+      <tbody>
+        {% for balance in balances %}
+        <tr>
+          <td>{{ group.name_of(balance.person_id) }}</td>
+          <td class="number">{{ balance.paid|money(group.currency) }}</td>
+          <td class="number">{{ balance.share|money(group.currency) }}</td>
+          {% if balance.cents > 0 %}
+          <td class="number gets">gets {{ balance.cents|money(group.currency) }}</td>
+          {% elif balance.cents < 0 %}
+          <td class="number owes">owes {{ (-balance.cents)|money(group.currency) }}</td>
+          {% else %}
+          <td class="number">even</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if group.payments %}<p class="hint">The balance includes the payments below.</p>{% endif %}
+</section>
+
+<section>
+  <div class="heading">
+    <h2>Expenses</h2>
+    <a class="button" href="{{ url_for('pages.new_expense', group_id=group.id) }}">Add expense</a>
+  </div>
+  {% if group.expenses %}
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Date</th><th>For</th><th>Paid by</th><th class="number">Amount</th></tr></thead>
+      <tbody>
+        {% for expense in group.expenses %}
+        <tr>
+          <td class="date">{{ expense.day|day }}</td>
+          <td><a href="{{ url_for('pages.edit_expense', group_id=group.id, expense_id=expense.id) }}">{{ expense.description }}</a></td>
+          <td>{{ group.name_of(expense.payer_id) }}</td>
+          <td class="number">{{ expense.cents|money(group.currency) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><th colspan="3">Total</th><td class="number">{{ spent|money(group.currency) }}</td></tr></tfoot>
+    </table>
+  </div>
+  {% else %}
+  <p>No expenses yet.</p>
+  {% endif %}
+</section>
+
+<section>
+  <div class="heading">
+    <h2>Payments</h2>
+    <a href="{{ url_for('pages.new_payment', group_id=group.id) }}">Record another payment</a>
+  </div>
+  {% if group.payments %}
+  <ul class="transfers">
+    {% for payment in group.payments %}
+    <li>
+      <span>{{ payment.day|day }}: {{ group.name_of(payment.sender_id) }} paid {{ group.name_of(payment.receiver_id) }}
+        <strong>{{ payment.cents|money(group.currency) }}</strong></span>
+      <details class="delete">
+        <summary>Delete</summary>
+        <form method="post" action="{{ url_for('pages.delete_payment', group_id=group.id, payment_id=payment.id) }}">
+          <button class="danger">Delete payment</button>
+        </form>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No payments yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

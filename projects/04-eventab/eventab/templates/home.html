@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Your groups{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Your groups</h1>
+  <a class="button" href="{{ url_for('pages.new_group') }}">New group</a>
+</div>
+{% if groups %}
+<ul class="cards">
+  {% for group in groups %}
+  <li>
+    <a href="{{ url_for('pages.show_group', group_id=group.id) }}">{{ group.name }}</a>
+    <span>{{ group.people }} people, {{ group.spent|money(group.currency) }} spent</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>A group is a trip, a shared home, or anything else you pay for together.
+  Create one and add what each person paid. EvenTab works out who should pay whom.</p>
+{% endif %}
+{% endblock %}
