@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import delete_box, field, mistake, person_field %}
+{% set title = "Edit expense" if expense else "New expense" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('pages.show_group', group_id=group.id) }}">Back to {{ group.name }}</a></p>
+<h1>{{ title }}</h1>
+<form method="post" class="panel">
+  {{ field("What was it for?", "description", values, errors, maxlength=80) }}
+  {{ field("Amount in " ~ group.currency, "amount", values, errors, inputmode="decimal", autocomplete="off", class="short") }}
+  {{ field("Date", "day", values, errors, type="date", class="short") }}
+  {{ person_field("Paid by", "payer", group, values, errors) }}
+  <fieldset>
+    <legend>Shared by</legend>
+    <p class="hint">1 part each means equal shares. Give someone 2 to count them twice, or 0 to leave them out.</p>
+    {% for person in group.people %}
+    {% set name = parts_field(person.id) %}
+    <div class="person">
+      <label for="{{ name }}">{{ person.name }}</label>
+      <input type="number" id="{{ name }}" name="{{ name }}" value="{{ values[name] }}" min="0" max="99">
+    </div>
+    {% endfor %}
+    {{ mistake("parts", errors) }}
+  </fieldset>
+  <button>Save expense</button>
+</form>
+{% if expense %}
+{{ delete_box("expense", "The balances change right away. It cannot be undone.",
+              url_for("pages.delete_expense", group_id=group.id, expense_id=expense.id)) }}
+{% endif %}
+{% endblock %}

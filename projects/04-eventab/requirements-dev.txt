@@ -1,0 +1,5 @@
+# Needed to run the tests and code checks
+-r requirements.txt
+pytest>=8.0,<10
+pytest-cov>=5.0
+ruff>=0.6

@@ -1,0 +1,3 @@
+# Needed to run EvenTab
+flask>=3.1,<4
+waitress>=3.0,<4

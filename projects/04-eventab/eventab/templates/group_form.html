@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "macros.html" import attributes, delete_box, field, mistake %}
+{% set title = "People and settings" if group else "New group" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% if group %}<p><a href="{{ url_for('pages.show_group', group_id=group.id) }}">Back to {{ group.name }}</a></p>{% endif %}
+<h1>{{ title }}</h1>
+<form method="post" class="panel">
+  {{ field("Group name", "name", values, errors, maxlength=80) }}
+  {{ field("Currency sign", "currency", values, errors, maxlength=5, class="short") }}
+  {% if group %}
+  <fieldset>
+    <legend>People</legend>
+    {% for person in group.people %}
+    {% set name = name_field(person.id) %}
+    <div class="person">
+      <input type="text" {{ attributes(name, errors) }} aria-label="Name of {{ person.name }}"
+             value="{{ values[name] }}" maxlength="40" required>
+      {% if group.can_remove(person.id) %}
+      {# This button belongs to a form further down. Forms cannot be placed inside each other. #}
+      <button class="plain" form="remove-{{ person.id }}" aria-label="Remove {{ person.name }}">Remove</button>
+      {% endif %}
+    </div>
+    {{ mistake(name, errors) }}
+    {% endfor %}
+    <p class="hint">You can remove people who have no expenses or payments. A group keeps at least two.</p>
+  </fieldset>
+  {% endif %}
+  <div class="field">
+    <label for="new_people">{{ "Add people" if group else "People" }}, one name per line</label>
+    <textarea {{ attributes("new_people", errors) }} rows="{{ 2 if group else 5 }}"{% if not group %} required{% endif %}>
+{{ values["new_people"] }}</textarea>
+    {{ mistake("new_people", errors) }}
+  </div>
+  <button>{{ "Save settings" if group else "Create group" }}</button>
+</form>
+{% if group %}
+{% for person in group.people if group.can_remove(person.id) %}
+<form id="remove-{{ person.id }}" method="post"
+      action="{{ url_for('pages.delete_person', group_id=group.id, person_id=person.id) }}"></form>
+{% endfor %}
+{{ delete_box("group", "This also deletes all its expenses and payments. It cannot be undone.",
+              url_for("pages.delete_group", group_id=group.id)) }}
+{% endif %}
+{% endblock %}
