@@ -3,7 +3,7 @@
 Target: 10 complete projects, built one at a time. Each one gets its own folder
 in `projects/` and its own pull request.
 
-**Merged: 4 of 10.**
+**Merged: 5 of 10.**
 
 | # | Project | Main skills shown | Status |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ in `projects/` and its own pull request.
 | 2 | [TidyTrail](projects/02-tidytrail/README.md): folder organiser with undo | Files and paths, JSON and TOML, hashing, crash safety | Merged |
 | 3 | [LinkLantern](projects/03-linklantern/README.md): website link checker | Web requests, asyncio, reading HTML, testing without a network | Merged |
 | 4 | [EvenTab](projects/04-eventab/README.md): web app for sharing costs | Web pages and forms, checking input, splitting money, web security | Merged |
-| 5 | [TillTale](projects/05-tilltale/README.md): sales reports with charts | Data analysis with pandas, cleaning messy data, charts with Matplotlib | In review |
+| 5 | [TillTale](projects/05-tilltale/README.md): sales reports with charts | Data analysis with pandas, cleaning messy data, charts with Matplotlib | Merged |
 | 6 to 10 | Chosen one at a time | | Not started |
 
 ## Starting point
@@ -94,3 +94,4 @@ answering questions about a whole table that someone else made, with all its mis
 - **2026-12-26:** Project 4 built. 81 tests pass on Windows and Linux with Python 3.11, 3.12 and 3.13.
 - **2026-12-26:** Project 4 approved and merged.
 - **2026-12-26:** Project 5 built. 75 tests pass on Windows and Linux with Python 3.11, 3.12 and 3.13.
+- **2026-12-26:** Project 5 approved and merged.
