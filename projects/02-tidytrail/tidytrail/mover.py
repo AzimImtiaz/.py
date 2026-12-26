@@ -57,7 +57,10 @@ def undo(folder: Path, run: Run, history: History) -> Outcome:
                 if obstacle := folder_obstacle(folder, move.target.parent):
                     raise _Refused(obstacle)
                 _make_folders(folder, move.source.parent)
-                _move(now_at, came_from)
+                if _is_half_moved(now_at, came_from):
+                    os.unlink(now_at)  # only the extra name goes, the file itself stays
+                else:
+                    _move(now_at, came_from)
             except (OSError, _Refused) as error:
                 outcome.failed.append(Problem(move.target, _explain(error)))
             else:
@@ -121,6 +124,16 @@ def _move(source: Path, target: Path) -> None:
     except OSError:
         os.unlink(target)  # take back the second name: the file stays where it was
         raise
+
+
+def _is_half_moved(now_at: Path, came_from: Path) -> bool:
+    """True when ``_move`` was stopped after its first step.
+
+    One file then has both names. It is not a copy: the two names share one content.
+    """
+    if ON_WINDOWS or not is_there(came_from):
+        return False
+    return os.path.samestat(now_at.lstat(), came_from.lstat())
 
 
 def _explain(error: Exception) -> str:

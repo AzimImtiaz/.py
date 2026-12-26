@@ -44,6 +44,68 @@ Then start the guided menu and type the path of a real folder:
 python -m tidytrail
 ```
 
+## Testing it safely on Windows
+
+These steps are for PowerShell, which you can open from the Start menu. Steps 1 to 4
+only touch practice folders inside the project.
+
+**1. Check the tools.** You need [Python](https://www.python.org/downloads/windows/)
+3.11 or newer and [Git](https://git-scm.com/download/win).
+
+```powershell
+py --version
+git --version
+```
+
+**2. Download and install.** This makes a new folder called `tidytrail-test`. Leave out
+`-b claude/project-thread-wxkw3t` once the pull request has been merged.
+
+```powershell
+cd $HOME
+git clone -b claude/project-thread-wxkw3t https://github.com/AzimImtiaz/.py tidytrail-test
+cd tidytrail-test\projects\02-tidytrail
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+```
+
+**3. Run the automatic checks.**
+
+```powershell
+.venv\Scripts\python -m pytest
+powershell -ExecutionPolicy Bypass -File scripts\windows_check.ps1
+```
+
+The first command runs the tests. Tests that need symbolic links are skipped unless
+Windows is in developer mode, which is fine. The second command tidies a practice
+folder, undoes it, and compares the fingerprint of every file. It should end with
+`All checks passed`.
+
+**4. Try it by hand** on another practice folder:
+
+```powershell
+.venv\Scripts\python -m tidytrail demo messy
+explorer messy
+.venv\Scripts\python -m tidytrail preview messy
+.venv\Scripts\python -m tidytrail tidy messy
+.venv\Scripts\python -m tidytrail history messy
+.venv\Scripts\python -m tidytrail undo messy
+```
+
+Watch the folder in Explorer: the files should move after `tidy` and return after `undo`.
+
+**5. Try it on a copy of real files.** The originals stay where they are. If your
+Downloads folder is very large, copy a few files by hand instead.
+
+```powershell
+Copy-Item "$HOME\Downloads" "$HOME\Downloads-copy" -Recurse
+.venv\Scripts\python -m tidytrail preview "$HOME\Downloads-copy" --all
+.venv\Scripts\python -m tidytrail tidy "$HOME\Downloads-copy"
+.venv\Scripts\python -m tidytrail undo "$HOME\Downloads-copy"
+```
+
+Only use it on a real folder when you are happy with these results, and run `preview`
+first. When you are done, you can delete `tidytrail-test` and `Downloads-copy`.
+
 ## Example preview
 
 ```text
@@ -109,9 +171,12 @@ changed. Files that fit no rule stay where they are.
 ## What it leaves alone
 
 - Subfolders and what is in them. `tidy` only moves files at the top level.
-- Hidden files, shortcuts (symbolic links), and unfinished downloads
+- Hidden files, unfinished downloads, and links to other places (symbolic links and Windows junctions)
 - Folders of programs, such as those with a `.git` folder or a `package.json`
-- Your home folder as a whole, and the folders above it
+- Your home folder as a whole, the folders above it, and whole drives such as `D:\`
+- The Windows, Program Files and AppData folders, and everything in them
+- Files that another program has open on Windows. They are reported and stay in place.
+- OneDrive files that are only online are not compared for duplicates, so nothing is downloaded
 
 ## Architecture
 
@@ -130,13 +195,14 @@ cli.py               reads command line arguments
       history.py     writes down every move
 ```
 
-`models.py` (data classes) and `errors.py` are used everywhere. `demo.py` creates
+`models.py` (data classes), `errors.py` and `platforms.py` (differences between Windows,
+macOS and Linux) are used everywhere. `demo.py` creates
 the practice folder, and `default_rules.toml` holds the built-in rules.
 
 Design decisions worth knowing:
 
 - **The history is written before each move.** If the program is stopped half way, undo still knows every file that moved.
-- **Moves cannot overwrite.** On Linux and macOS a plain rename silently replaces an existing file, so `mover.py` uses a method that fails instead.
+- **Moves cannot overwrite.** Windows refuses to rename a file onto another one. On Linux and macOS a plain rename silently replaces an existing file, so `mover.py` uses a method that fails instead.
 - **Duplicates are compared by content.** Sizes are compared first, so most files never have to be read.
 - **Nothing leaves the folder.** Paths in the rules and history files are checked, and shortcuts are never followed.
 
@@ -155,7 +221,7 @@ Linux.
 
 ## Limitations
 
-- It has not been tested on Windows or macOS yet. Try the practice folder first there.
+- On Windows, very long paths (over 260 characters) may be refused. The file then stays where it was.
 - On disks without support for hard links, such as many USB sticks, another program could in theory create a file with the same name in the instant between the check and the move.
-- Undo needs the hidden `.tidytrail` folder. Deleting it deletes the history.
+- Undo needs the `.tidytrail` folder inside the tidied folder. Deleting it deletes the history.
 - After several runs, undo the newest first. Files that a later run moved again cannot be found by an earlier one.
