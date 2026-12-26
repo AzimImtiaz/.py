@@ -1,0 +1,150 @@
+{{ marker|safe }}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales report: {{ title }}</title>
+<style>
+  :root { color-scheme: light; --line: #e4e4e4; --soft: #666; }
+  body { font: 16px/1.5 system-ui, sans-serif; color: #191919; background: #fff;
+         max-width: 54rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.6rem; margin: 0; overflow-wrap: anywhere; }
+  h2 { font-size: 1.2rem; margin: 2.5rem 0 0.25rem; }
+  p { margin: 0.25rem 0; }
+  .soft { color: var(--soft); }
+  .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+             gap: 1rem; margin: 1.5rem 0; }
+  .numbers div { border-top: 2px solid var(--line); padding-top: 0.5rem; }
+  .numbers dt, .numbers .soft { font-size: 0.9rem; }
+  .numbers dd { margin: 0; }
+  .numbers .value { font-size: 1.5rem; font-weight: 600; }
+  .note { border-left: 4px solid #f2a600; padding: 0.25rem 0 0.25rem 0.75rem; }
+  img { display: block; width: 100%; min-width: 34rem; height: auto; margin: 0.75rem 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin: 0.5rem 0; }
+  th, td { text-align: left; padding: 0.3rem 1rem 0.3rem 0; border-bottom: 1px solid var(--line);
+           overflow-wrap: anywhere; }
+  .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  summary { cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Sales report: {{ title }}</h1>
+<p class="soft">{{ analysis.first_day.date() }} to {{ analysis.last_day.date() }},
+  from {{ analysis.rows|rows }}</p>
+{% if not cleaned.problems.empty %}
+<p class="note">Left out of every number below: {{ cleaned.problems|length|rows }}.
+  <a href="#left-out">See why</a></p>
+{% endif %}
+{% if cleaned.repeats %}
+<p class="note">Exact copies of an earlier row: {{ "{:,}".format(cleaned.repeats) }}. They are counted, because
+  they can be real sales. If they come from a mistake in the export, use
+  <code>--drop-repeats</code>.</p>
+{% endif %}
+
+<dl class="numbers">
+  <div>
+    <dt>Revenue</dt>
+    <dd class="value">{{ analysis.revenue_cents|money }}</dd>
+    <dd class="soft">after {{ analysis.returned_cents|money }} in returns</dd>
+  </div>
+  {% if analysis.recent %}
+  <div>
+    <dt>Last 28 days</dt>
+    <dd class="value">{{ analysis.recent.cents|money }}</dd>
+    <dd class="soft">
+      {% if analysis.recent.growth is none %}
+      28 days before: {{ analysis.recent.before_cents|money }}
+      {% else %}
+      {{ "{:+.1%}".format(analysis.recent.growth) }} on the 28 days before
+      {% endif %}
+    </dd>
+  </div>
+  {% endif %}
+  {% if analysis.orders %}
+  <div>
+    <dt>Orders</dt>
+    <dd class="value">{{ "{:,}".format(analysis.orders.count) }}</dd>
+    <dd class="soft">{{ analysis.orders.average_cents|money }} on average, before returns</dd>
+  </div>
+  {% endif %}
+</dl>
+
+<h2>Revenue by {{ analysis.period }}</h2>
+<div class="scroll"><img src="{{ trend_chart }}" alt="Bar chart of the revenue by {{ analysis.period }}. The table below has the values."></div>
+<details>
+  <summary>Show as a table</summary>
+  <table>
+    <tr><th>{{ analysis.period|capitalize }}</th><th class="n">Revenue</th></tr>
+    {% for period in analysis.trend.itertuples() %}
+    <tr><td>{{ period.Index }}{{ "" if period.complete else " (partly covered)" }}</td>
+      <td class="n">{{ period.cents|money }}</td></tr>
+    {% endfor %}
+  </table>
+</details>
+
+<h2>Best products</h2>
+{% if analysis.products_for_80_percent %}
+<p>{{ analysis.products_for_80_percent }} of {{ analysis.products|length }} products bring in 80% of the revenue.</p>
+{% endif %}
+<div class="scroll"><img src="{{ product_chart }}" alt="Bar chart of the revenue of the best products. The table below has the values."></div>
+<details>
+  <summary>Show as a table</summary>
+  <div class="scroll"><table>
+    <tr><th>Product</th><th class="n">Quantity</th><th class="n">Revenue</th><th class="n">Share</th></tr>
+    {% for product in top.itertuples() %}
+    <tr><td>{{ product.Index }}</td><td class="n">{{ product.quantity|quantity }}</td>
+      <td class="n">{{ product.cents|money }}</td>
+      <td class="n">{{ product.share|percent if analysis.revenue_cents > 0 else "" }}</td></tr>
+    {% endfor %}
+  </table></div>
+</details>
+
+{% if movers is not none and not movers.empty %}
+<h2>Biggest changes</h2>
+<p>The last 28 days compared with the 28 days before.</p>
+<div class="scroll"><table>
+  <tr><th>Product</th><th class="n">Before</th><th class="n">Now</th><th class="n">Change</th></tr>
+  {% for product in movers.itertuples() %}
+  <tr><td>{{ product.Index }}</td><td class="n">{{ product.before|money }}</td>
+    <td class="n">{{ product.now|money }}</td>
+    <td class="n">{{ "+" if product.change > 0 }}{{ product.change|money }}</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+
+{% if weekday_chart %}
+<h2>Average day</h2>
+<p>Average revenue for each day of the week. Days without sales count as zero.</p>
+<div class="scroll"><img src="{{ weekday_chart }}" alt="Bar chart of the average revenue by day of the week:
+  {%- for day, cents in analysis.weekdays.items() %} {{ day }} {{ cents|money }}{{ "." if loop.last else "," }}{% endfor %}"></div>
+{% endif %}
+
+{% if not cleaned.problems.empty %}
+<h2 id="left-out">Rows that are left out</h2>
+<ul>
+  {% for reason, count in reasons.items() %}
+  <li>{{ reason }}: {{ "{:,}".format(count) }}</li>
+  {% endfor %}
+</ul>
+<details>
+  <summary>Show {{ "the first %d rows"|format(problem_rows|length) if problem_rows|length < cleaned.problems|length else "the rows" }}</summary>
+  <div class="scroll"><table>
+    <tr><th class="n">Row</th><th>Date</th><th>Product</th><th>Quantity</th><th>Price</th><th>Reason</th></tr>
+    {% for row in problem_rows.itertuples() %}
+    <tr><td class="n">{{ row.Index }}</td><td>{{ row.date }}</td><td>{{ row.product }}</td>
+      <td>{{ row.quantity }}</td><td>{{ row.price }}</td><td>{{ row.reason }}</td></tr>
+    {% endfor %}
+  </table></div>
+</details>
+{% endif %}
+
+<h2>How this was calculated</h2>
+<p>Revenue is quantity times price, using the columns
+  {% for field, heading in columns.items() %}
+  "{{ heading }}" ({{ field }}){{ "." if loop.last else "," }}
+  {% endfor %}
+  A negative quantity is a return.</p>
+</body>
+</html>
