@@ -215,9 +215,10 @@ python -m pytest --cov=tidytrail --cov-branch   # with coverage
 ruff check .                                    # code style
 ```
 
-There are 81 tests covering 96% of the code. They work in temporary folders and
-never touch your own files. The suite was run on Python 3.11, 3.12 and 3.13 on
-Linux.
+There are 110 tests covering about 95% of the code. They work in temporary folders
+and never touch your own files. GitHub Actions runs them on Windows, macOS and Linux
+with Python 3.11, 3.12 and 3.13. Each system skips the few tests that only make sense
+on another one.
 
 ## Limitations
 
