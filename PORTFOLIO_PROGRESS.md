@@ -3,13 +3,14 @@
 Target: 10 complete projects, built one at a time. Each one gets its own folder
 in `projects/` and its own pull request.
 
-**Merged: 1 of 10. Waiting for review: 1.**
+**Merged: 3 of 10.**
 
 | # | Project | Main skills shown | Status |
 | --- | --- | --- | --- |
 | 1 | [SliceDesk](projects/01-slicedesk/README.md): pizza shop orders and billing | Data classes, SQLite, layered design, testing | Merged |
-| 2 | [TidyTrail](projects/02-tidytrail/README.md): folder organiser with undo | Files and paths, JSON and TOML, hashing, crash safety | Built and tested, waiting for review |
-| 3 to 10 | Chosen one at a time | | Not started |
+| 2 | [TidyTrail](projects/02-tidytrail/README.md): folder organiser with undo | Files and paths, JSON and TOML, hashing, crash safety | Merged |
+| 3 | [LinkLantern](projects/03-linklantern/README.md): website link checker | Web requests, asyncio, reading HTML, testing without a network | Merged |
+| 4 to 10 | Chosen one at a time | | Not started |
 
 ## Starting point
 
@@ -47,9 +48,23 @@ that already exist, which most real programs need.
 | Flashcard quiz | Scheduling | Mostly repeats the database and menus of Project 1 |
 | Weather dashboard | Web requests | Better once files and settings are familiar |
 
+## Why LinkLantern came third
+
+SliceDesk and TidyTrail stay on one computer and do one thing at a time. The next step
+is working with servers, which are slow and sometimes fail.
+
+| Idea | New skills | Decision |
+| --- | --- | --- |
+| Website link checker | Web requests, concurrency, reading HTML, redirects | **Chosen:** useful to anyone with a website, and it can be tried without an account or internet |
+| Weather dashboard | Web requests | Depends on one outside service, and has little logic of its own |
+| Expense web app | Building web pages, forms | Easier to understand after learning how requests work |
+
 ## Log
 
 - **2026-12-26:** Project 1 built. 87 tests pass on Python 3.11, 3.12 and 3.13.
 - **2026-12-26:** Project 1 approved and merged.
 - **2026-12-26:** Project 2 built. 81 tests pass on Python 3.11, 3.12 and 3.13.
 - **2026-12-26:** Project 2 checked on Windows and macOS with GitHub Actions. It now has 110 tests.
+- **2026-12-26:** Project 2 approved and merged.
+- **2026-12-26:** Project 3 built. 79 tests pass on Windows and Linux with Python 3.11, 3.12 and 3.13, and on macOS with 3.11 and 3.12. macOS with 3.13 is unverified.
+- **2026-12-26:** Project 3 approved and merged.
