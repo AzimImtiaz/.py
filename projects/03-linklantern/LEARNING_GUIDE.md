@@ -130,7 +130,7 @@ async with self._total:
 Politeness here also means:
 
 - reading `robots.txt`, a file in which a site says what programs may visit
-- waiting when a server answers "429 Too Many Requests"
+- pausing all requests to a server that answers "429 Too Many Requests" (`Gate.pause`)
 - saying who you are, in the `User-Agent` header
 
 ## 8. Reading HTML by extending a class

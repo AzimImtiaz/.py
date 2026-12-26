@@ -66,4 +66,4 @@ is working with servers, which are slow and sometimes fail.
 - **2026-12-26:** Project 2 built. 81 tests pass on Python 3.11, 3.12 and 3.13.
 - **2026-12-26:** Project 2 checked on Windows and macOS with GitHub Actions. It now has 110 tests.
 - **2026-12-26:** Project 2 approved and merged.
-- **2026-12-26:** Project 3 built. 78 tests pass on Python 3.11, 3.12 and 3.13.
+- **2026-12-26:** Project 3 built. 79 tests pass on Python 3.11, 3.12 and 3.13.

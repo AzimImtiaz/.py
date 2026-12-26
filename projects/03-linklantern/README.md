@@ -106,7 +106,7 @@ Decisions worth knowing:
 - **Collecting and judging are separate.** The crawler only stores links and answers. `findings.py` turns them into results without using the network. This also makes Ctrl+C simple: the same function judges a half-finished check.
 - **Redirects are not followed inside a request.** The target is treated as another address to visit. A page that is both linked directly and reached through a redirect is therefore still requested once, and circles are easy to see.
 - **Always GET, never HEAD.** A HEAD request asks for the status alone, but some servers answer it wrongly. LinkLantern sends GET and closes the connection without reading the body, unless it needs the page.
-- **Two limits on requests.** One covers everything, and one covers each website. Other websites get at most two requests at a time, however many links lead to them.
+- **Two limits on requests.** One covers everything, and one covers each website. Other websites get at most two requests at a time, however many links lead to them. When a site answers 429 or 503, or not at all, every request to it pauses before the next try.
 - **Results are grouped by address.** A broken link in a footer appears once, with a list of pages, and not once per page.
 - **`robots.txt` applies to the site being checked.** If it cannot be read because the server fails, the check stops, because the rules are then unknown. Each link to another site is a single request, so the `robots.txt` files of other sites are not read.
 - **Text from websites is not trusted.** It is escaped in the HTML report, so a page cannot place a script in it.
@@ -120,7 +120,7 @@ python -m pytest --cov=linklantern --cov-branch   # with coverage
 ruff check .                                      # code style
 ```
 
-There are 78 tests, covering 99% of the code. None of them needs the internet: most use a
+There are 79 tests, covering 99% of the code. None of them needs the internet: most use a
 pretend one (`FakeWeb` in `tests/conftest.py`), and the rest use the practice site.
 GitHub Actions runs them on Windows, macOS and Linux with Python 3.11, 3.12 and 3.13.
 
