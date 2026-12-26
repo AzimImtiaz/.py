@@ -1,0 +1,68 @@
+# TidyTrail rules
+#
+# Rules are tried from top to bottom, and the first one that fits a file is used.
+# Files that fit no rule stay where they are.
+#
+# Conditions (a file must meet all the ones a rule uses):
+#   extensions      = ["jpg", "png"]     the end of the file name
+#   match           = ["Invoice*"]       a name pattern, where * means "anything"
+#   larger_than_mb  = 500
+#   older_than_days = 365
+#
+# move_to may contain {year}, {month}, {day} and {extension}. The dates come from
+# when the file was last changed.
+
+# Never touch these. They are mostly downloads that have not finished.
+ignore = ["*.crdownload", "*.part", "*.partial", "*.download", "*.tmp", "~$*", "desktop.ini", "Thumbs.db"]
+
+[[rules]]
+name = "Screenshots"
+match = ["Screenshot*", "Screen Shot*"]
+extensions = ["png", "jpg", "jpeg", "webp"]
+move_to = "Pictures/Screenshots"
+
+[[rules]]
+name = "Pictures"
+extensions = ["jpg", "jpeg", "png", "gif", "webp", "heic", "bmp", "tiff", "svg"]
+move_to = "Pictures/{year}"
+
+[[rules]]
+name = "Videos"
+extensions = ["mp4", "mov", "mkv", "avi", "webm"]
+move_to = "Videos"
+
+[[rules]]
+name = "Music"
+extensions = ["mp3", "wav", "flac", "m4a", "ogg"]
+move_to = "Music"
+
+[[rules]]
+name = "Invoices"
+match = ["*invoice*", "*receipt*"]
+extensions = ["pdf", "docx"]
+move_to = "Documents/Invoices/{year}"
+
+[[rules]]
+name = "Documents"
+extensions = ["pdf", "doc", "docx", "odt", "rtf", "txt", "md", "epub"]
+move_to = "Documents"
+
+[[rules]]
+name = "Spreadsheets"
+extensions = ["xls", "xlsx", "ods", "csv"]
+move_to = "Documents/Spreadsheets"
+
+[[rules]]
+name = "Presentations"
+extensions = ["ppt", "pptx", "odp"]
+move_to = "Documents/Presentations"
+
+[[rules]]
+name = "Archives"
+extensions = ["zip", "rar", "7z", "tar", "gz", "bz2", "xz"]
+move_to = "Archives"
+
+[[rules]]
+name = "Installers"
+extensions = ["exe", "msi", "dmg", "pkg", "deb", "rpm", "appimage"]
+move_to = "Installers"
