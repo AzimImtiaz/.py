@@ -3,12 +3,13 @@
 Target: 10 complete projects, built one at a time. Each one gets its own folder
 in `projects/` and its own pull request.
 
-**Submitted: 1 of 10**
+**Merged: 1 of 10. Waiting for review: 1.**
 
 | # | Project | Main skills shown | Status |
 | --- | --- | --- | --- |
-| 1 | [SliceDesk](projects/01-slicedesk/README.md): pizza shop orders and billing | Data classes, SQLite, layered design, testing | Built and tested, waiting for review |
-| 2 to 10 | Chosen one at a time | | Not started |
+| 1 | [SliceDesk](projects/01-slicedesk/README.md): pizza shop orders and billing | Data classes, SQLite, layered design, testing | Merged |
+| 2 | [TidyTrail](projects/02-tidytrail/README.md): folder organiser with undo | Files and paths, JSON and TOML, hashing, crash safety | Built and tested, waiting for review |
+| 3 to 10 | Chosen one at a time | | Not started |
 
 ## Starting point
 
@@ -35,6 +36,20 @@ handling and tests. Project 1 uses all of them, and its
 | Ticket booking with age-based prices | `Midlife Crisis.py` | Similar skills, but less to report on |
 | Expense tracker | General arithmetic | Useful, but very common in portfolios |
 
+## Why TidyTrail came second
+
+SliceDesk worked with its own data. The next step is working safely with files
+that already exist, which most real programs need.
+
+| Idea | New skills | Decision |
+| --- | --- | --- |
+| Folder organiser with undo | Files, settings files, hashing, recovering from crashes | **Chosen:** useful every day, and all of its core skills are new |
+| Flashcard quiz | Scheduling | Mostly repeats the database and menus of Project 1 |
+| Weather dashboard | Web requests | Better once files and settings are familiar |
+
 ## Log
 
 - **2026-12-26:** Project 1 built. 87 tests pass on Python 3.11, 3.12 and 3.13.
+- **2026-12-26:** Project 1 approved and merged.
+- **2026-12-26:** Project 2 built. 81 tests pass on Python 3.11, 3.12 and 3.13.
+- **2026-12-26:** Project 2 checked on Windows and macOS with GitHub Actions. It now has 110 tests.
