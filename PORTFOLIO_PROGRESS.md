@@ -79,4 +79,4 @@ LinkLantern sent requests to websites. The next step is the other side: building
 - **2026-12-26:** Project 2 approved and merged.
 - **2026-12-26:** Project 3 built. 79 tests pass on Windows and Linux with Python 3.11, 3.12 and 3.13, and on macOS with 3.11 and 3.12. macOS with 3.13 is unverified.
 - **2026-12-26:** Project 3 approved and merged.
-- **2026-12-26:** Project 4 built. 81 tests pass on Linux with Python 3.13. Windows and other versions are checked in the pull request.
+- **2026-12-26:** Project 4 built. 81 tests pass on Windows and Linux with Python 3.11, 3.12 and 3.13.
