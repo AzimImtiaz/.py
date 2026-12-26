@@ -1,0 +1,2 @@
+# Needed to run TidyTrail
+rich>=13.7,<16
