@@ -122,10 +122,12 @@ ruff check .                                      # code style
 
 There are 79 tests, covering 99% of the code. None of them needs the internet: most use a
 pretend one (`FakeWeb` in `tests/conftest.py`), and the rest use the practice site.
-GitHub Actions runs them on Windows, macOS and Linux with Python 3.11, 3.12 and 3.13.
+GitHub Actions runs them on Windows and Linux with Python 3.11, 3.12 and 3.13, and once
+on macOS.
 
 ## Limitations
 
+- macOS is only partly verified. All tests passed there with Python 3.11 and 3.12 on 2026-12-26. Python 3.13 was not tested that day, because GitHub had no free macOS machine.
 - Links that JavaScript adds after a page has loaded are not found, because no JavaScript is run. Images named in CSS files are not found either.
 - A few websites answer programs with 404 or a made-up error although the page exists. Open a surprising result in a browser before you remove the link.
 - `#sections` are only checked on the site itself, not on other websites.
